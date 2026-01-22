@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Tra cứu Sáp nhập Hành chính Việt Nam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.2/axios.min.js"></script>
+</head>
+<body class="bg-gray-100">
+
+    <div class="max-w-5xl mx-auto py-10 px-4">
+        <h1 class="text-3xl font-extrabold text-blue-900 text-center mb-8">TRA CỨU ĐỊA GIỚI HÀNH CHÍNH MỚI</h1>
+        
+        <div class="bg-white p-6 rounded-xl shadow-sm mb-6 flex flex-wrap gap-4">
+            <input type="text" id="keyword" placeholder="Nhập tên phường/quận cũ..." class="flex-1 border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            <select id="provinceFilter" class="border p-3 rounded-lg text-gray-600">
+                <option value="">Tất cả tỉnh thành</option>
+                <option value="Hà Nội">Hà Nội</option>
+                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                <option value="Nam Định">Nam Định</option>
+                </select>
+        </div>
+
+        <div id="loading" class="text-center py-10 hidden">Đang tải dữ liệu thực tế...</div>
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-blue-800 text-white">
+                    <tr>
+                        <th class="p-4">Đơn vị cũ</th>
+                        <th class="p-4">Quận/Huyện</th>
+                        <th class="p-4">Tỉnh/Thành</th>
+                        <th class="p-4 bg-green-700 text-yellow-300 underline">SAU SÁP NHẬP</th>
+                        <th class="p-4 text-sm">Hiệu lực</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let database = [];
+
+        // HÀM TẢI DỮ LIỆU THẬT TỪ FILE JSON HOẶC API
+        async function loadData() {
+            document.getElementById('loading').classList.remove('hidden');
+            try {
+                // Bạn sẽ thay link này bằng link API hoặc file JSON thật của bạn
+                // Ví dụ: const response = await axios.get('https://api.myjson.online/v1/records/...');
+                
+                // Giả sử đây là dữ liệu thật bạn đã thu thập
+                database = [
+                    { old_name: "Phường 12", district: "Quận 3", province: "TP. Hồ Chí Minh", new_name: "Phường Võ Thị Sáu", date: "01/01/2021" },
+                    { old_name: "Xã Thạch Quy", district: "TP. Hà Tĩnh", province: "Hà Tĩnh", new_name: "Phường Thạch Quy", date: "2024" },
+                    { old_name: "Xã Nghĩa Phúc", district: "Huyện Nghĩa Hưng", province: "Nam Định", new_name: "Xã Đồng Thịnh", date: "01/09/2024" }
+                ];
+                
+                renderTable(database);
+            } catch (error) {
+                console.error("Lỗi tải dữ liệu:", error);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function renderTable(data) {
+            const table = document.getElementById('dataTable');
+            table.innerHTML = data.map(item => `
+                <tr class="border-b hover:bg-blue-50 transition-colors">
+                    <td class="p-4 font-semibold text-gray-700">${item.old_name}</td>
+                    <td class="p-4 text-gray-600">${item.district}</td>
+                    <td class="p-4 text-gray-600">${item.province}</td>
+                    <td class="p-4 font-bold text-green-700 italic">${item.new_name}</td>
+                    <td class="p-4 text-xs text-gray-400">${item.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Logic tìm kiếm
+        document.getElementById('keyword').addEventListener('input', filterData);
+        document.getElementById('provinceFilter').addEventListener('change', filterData);
+
+        function filterData() {
+            const kw = document.getElementById('keyword').value.toLowerCase();
+            const province = document.getElementById('provinceFilter').value;
+
+            const filtered = database.filter(item => {
+                const matchKw = item.old_name.toLowerCase().includes(kw) || item.district.toLowerCase().includes(kw);
+                const matchProvince = province === "" || item.province === province;
+                return matchKw && matchProvince;
+            });
+            renderTable(filtered);
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
